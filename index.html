@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Kurye | Sakarya & Şehirler Arası VIP Lojistik</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #7fb082; /* Pastel Ada Yeşili */
+            --bg-dark: #121417;
+            --glass-white: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f4f7f6;
+            --soft-black: #1e2124;
+        }
+
+        /* ULTIMATE UI: SİSTEM TEMASI UYUMU */
+        @media (prefers-color-scheme: dark) {
+            body { background: radial-gradient(circle at top right, #24282c, #0a0b0d); color: var(--text-main); }
+            .glass-card { background: var(--glass-white); border: 1px solid var(--glass-border); backdrop-filter: blur(20px); }
+            input, select, textarea { background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--glass-border); }
+        }
+        @media (prefers-color-scheme: light) {
+            body { background: #fdfdfd; color: #1a1d21; }
+            .glass-card { background: white; border: 1px solid #eee; box-shadow: 0 20px 50px rgba(0,0,0,0.04); }
+            input, select, textarea { background: #f9f9f9; color: #333; border: 1px solid #e0e0e0; }
+        }
+
+        body, html { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* HERO & TARİFE BÖLÜMÜ */
+        .hero {
+            min-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 60px 20px; position: relative;
+        }
+        .hero h1 { font-size: clamp(2.8rem, 12vw, 6.5rem); font-weight: 800; letter-spacing: -4px; margin: 0; line-height: 0.9; }
+        .hero p { font-size: 1.1rem; opacity: 0.6; margin: 30px 0 50px; max-width: 600px; font-weight: 300; }
+
+        .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; width: 100%; max-width: 1100px; }
+        .price-card { padding: 30px; border-radius: 35px; transition: 0.4s ease; text-align: center; }
+        .price-card:hover { transform: translateY(-10px); border-color: var(--accent); }
+        .price-card h4 { margin: 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); opacity: 0.8; }
+        .price-card .amount { font-size: 2rem; font-weight: 800; margin: 10px 0; letter-spacing: -1px; }
+
+        .container { max-width: 1200px; margin: auto; padding: 100px 20px; }
+
+        /* HİZMET DETAYLARI */
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .service-card { padding: 50px; border-radius: 45px; }
+        .service-card h3 { color: var(--accent); font-weight: 800; margin-top: 0; font-size: 1.6rem; }
+
+        /* LEGAL PROTECTION & KVKK */
+        .legal-footer {
+            margin-top: 100px; padding: 50px; border-radius: 45px; font-size: 0.85rem; line-height: 1.9;
+            background: rgba(127, 176, 130, 0.04); border: 1px solid rgba(127, 176, 130, 0.12); color: #888;
+        }
+        .legal-header { font-weight: 800; color: var(--accent); margin-bottom: 20px; letter-spacing: 3px; font-size: 0.7rem; text-transform: uppercase; }
+
+        /* ULTIMATE FLOATING ACTION */
+        .kurye-float { position: fixed; bottom: 40px; right: 40px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; }
+        .balon { 
+            background: var(--accent); color: white; padding: 16px 28px; border-radius: 30px 30px 5px 30px;
+            font-weight: 700; margin-bottom: 18px; box-shadow: 0 20px 40px rgba(127, 176, 130, 0.3);
+            cursor: pointer; animation: float 3s infinite ease-in-out; border: none; font-size: 14px;
+        }
+        .fab { 
+            width: 85px; height: 85px; border-radius: 35px; background: var(--accent);
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3); transition: 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            font-size: 45px; border: 5px solid white;
+        }
+        .fab:hover { transform: scale(1.15) rotate(-10deg); }
+
+        /* UX OPTIMIZED MODAL */
+        .modal { 
+            position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); 
+            display:none; align-items:center; justify-content:center; z-index:2000; backdrop-filter: blur(15px);
+        }
+        .modal-content { 
+            width: 90%; max-width: 420px; padding: 50px; border-radius: 50px; position: relative;
+            border: 2px solid var(--accent); animation: modalIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        input, select, textarea { width:100%; padding:18px; margin-bottom:15px; border-radius:22px; font-family:inherit; outline: none; transition: 0.3s; font-size: 0.95rem; }
+        input:focus, select:focus { border-color: var(--accent); transform: scale(1.02); }
+        
+        .submit-btn { background: var(--accent); color: white; border:none; padding:22px; width:100%; border-radius:22px; font-weight:800; cursor:pointer; font-size: 1.1rem; margin-top: 15px; box-shadow: 0 15px 30px rgba(127, 176, 130, 0.3); }
+
+        .success-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--accent);
+            z-index: 3000; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: white; padding: 20px;
+        }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes modalIn { from { transform: scale(0.8) translateY(100px); opacity: 0; } }
+        footer { text-align: center; padding: 100px 20px; opacity: 0.3; font-size: 0.8rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <!-- HERO & FİYATLANDIRMA -->
+    <section class="hero">
+        <div style="color: var(--accent); font-weight: 800; letter-spacing: 7px; margin-bottom: 20px; font-size: 0.75rem;">SAKARYA ➔ TÜRKİYE</div>
+        <h1>SPECIAL</h1>
+        <p>Lojistiğin zirvesi. Sakarya merkezli ağımızla şehir içi ve şehirler arası gönderilerinizde butik çözümler sunuyoruz.</p>
+        
+        <div class="price-grid">
+            <div class="price-card glass-card"><h4>Aynı İlçe</h4><div class="amount">300 TL</div></div>
+            <div class="price-card glass-card"><h4>Sınır İlçe</h4><div class="amount">500 TL</div></div>
+            <div class="price-card glass-card"><h4>Uzak İlçe</h4><div class="amount">1000 TL</div></div>
+            <div class="price-card glass-card"><h4>Şehir Dışı</h4><div class="amount">TEKLİF AL</div></div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- HİZMETLER -->
+        <div class="services-grid">
+            <div class="service-card glass-card">
+                <h3>Şehir İçi Ekspres</h3>
+                <p>Adapazarı ve tüm Sakarya bölgelerinde kapıdan kapıya 45 dakika içerisinde VIP teslimat garantisi.</p>
+            </div>
+            <div class="service-card glass-card">
+                <h3>Şehirler Arası</h3>
+                <p>İstanbul, Ankara ve tüm illere beklemeden, aktarmasız ve size özel araçlarla doğrudan kurye desteği.</p>
+            </div>
+        </div>
+
+        <!-- LEGAL PROTECTION (SAĞLAM MEVZUAT) -->
+        <div class="legal-footer">
+            <div class="legal-header">🛡️ KURUMSAL VE YASAL GÜVENCE</div>
+            <b>Hizmet Sorumluluğu:</b> Special Kurye, yasal mevzuata tam uyumlu çalışır. Yanıcı, patlayıcı ve illegal madde taşınmaz.
+            <b>KVKK Uyarısı:</b> Form verileriniz 6698 sayılı kanun kapsamında sadece teklif sunumu için işlenir.
+            <b>Fikri Mülkiyet:</b> "Special Kurye" markası, site arayüzü ve tüm yazılı içerikleri fikri mülkiyet hakları ile korunmaktadır.
+            <b>Taahhüt:</b> Mücbir sebepler hariç, taahhüt edilen süreler VIP hizmet standardımızdır.
+        </div>
+    </div>
+
+    <!-- FLOAT ACTION -->
+    <div class="kurye-float">
+        <button class="balon" onclick="openModal()">Teklif Al ✨</button>
+        <div class="fab" onclick="openModal()">🏍️</div>
+    </div>
+
+    <!-- MODAL FORM (UX OPTIMIZED) -->
+    <div class="modal" id="orderModal" onclick="closeModalOutside(event)">
+        <div class="modal-content glass-card" onclick="event.stopPropagation()">
+            <h2 style="margin: 0 0 10px; font-weight: 800; letter-spacing: -1.5px; font-size: 2.2rem;">VIP Talep</h2>
+            <p style="font-size: 0.85rem; opacity: 0.6; margin-bottom: 30px;">Bilgilerinizi girin, anında teklif sunalım.</p>
+            
+            <input type="text" id="ad" placeholder="Adınız ve Soyadınız">
+            <input type="text" id="al" placeholder="Alım Noktası (İlçe/Semt)">
+            <input type="text" id="birak" placeholder="Teslim Noktası (İlçe/Şehir)">
+            <input type="tel" id="tel" placeholder="İrtibat Numaranız">
+            
+            <label style="font-size: 0.7rem; opacity: 0.5; margin: 10px 0 5px 12px; display: block;">Mesafe & Tarife:</label>
+            <select id="mesafe">
+                <option value="Ayni Ilce (300 TL)">Aynı İlçe İçi (300 TL)</option>
+                <option value="Sinir Ilce (500 TL)">Sınır İlçeler (500 TL)</option>
+                <option value="Uzak Ilce (1000 TL)">Uzak İlçeler (1000 TL)</option>
+                <option value="Sehir Disi (Teklif)">Şehirler Arası (Teklif Al)</option>
+            </select>
+
+            <label style="font-size: 0.7rem; opacity: 0.5; margin: 10px 0 5px 12px; display: block;">Gönderi Türü:</label>
+            <select id="tur" onchange="checkNot()">
+                <option value="Dosya/Evrak">Dosya / Resmi Evrak</option>
+                <option value="Paket/Koli">Paket / Koli Gönderisi</option>
+                <option value="Hassas/Teknoloji">Hassas / Teknolojik Cihaz</option>
+                <option value="Diger">Diğer (Not Ekle)</option>
+            </select>
+
+            <div id="notAlani" style="display: none; animation: fadeIn 0.4s ease;">
+                <textarea id="not" rows="3" placeholder="Lütfen detayları veya özel notunuzu giriniz..." style="border-radius: 20px; padding: 18px;"></textarea>
+            </div>
+            
+            <button class="submit-btn" onclick="send()">TEKLİF AL</button>
+            <p onclick="toggleModal(false)" style="text-align:center; margin-top:25px; cursor:pointer; opacity: 0.4; font-size: 0.8rem; font-weight: 600;">PENCEREYİ KAPAT</p>
+        </div>
+    </div>
+
+    <!-- BAŞARI EKRANI -->
+    <div class="success-overlay" id="successOverlay">
+        <h1 style="font-size: 3.5rem; font-weight: 800; letter-spacing: -2px;">İŞLEM TAMAM!</h1>
+        <p style="font-size: 1.2rem; opacity: 0.9;">Talebiniz VIP sistemimize iletildi. Dönüş bekleyin.</p>
+        <button class="submit-btn" style="width: 220px; background: white; color: var(--accent);" onclick="window.location.reload()">ANASAYFA</button>
+    </div>
+
+    <footer>
+        © 2026 Special Kurye Sakarya. <br> Modern Lojistik / Tüm Hakları Saklıdır.
+    </footer>
+
+    <script>
+        // --- AYARLAR: BURAYI DOLDURUN ---
+        const BOT_TOKEN = "BURAYA_TELEGRAM_TOKEN"; 
+        const USER_ID = "BURAYA_USER_ID"; 
+
+        function openModal() { toggleModal(true); }
+        function toggleModal(val) { document.getElementById('orderModal').style.display = val ? 'flex' : 'none'; }
+        function closeModalOutside(e) { toggleModal(false); }
+
+        function checkNot() {
+            const tur = document.getElementById('tur').value;
+            document.getElementById('notAlani').style.display = (tur === 'Diger') ? 'block' : 'none';
+        }
+
+        async function send() {
+            const ad = document.getElementById('ad').value;
+            const al = document.getElementById('al').value;
+            const birak = document.getElementById('birak').value;
+            const tel = document.getElementById('tel').value;
+            const mesafe = document.getElementById('mesafe').value;
+            const tur = document.getElementById('tur').value;
+            const not = document.getElementById('not').value;
+
+            if(!ad || !al || !birak || !tel) { alert("Lütfen tüm alanları eksiksiz doldurunuz."); return; }
+
+            const mesaj = `🚀 *SPECIAL VIP TALEP*%0A%0A👤 *Müşteri:* ${ad}%0A📞 *Tel:* ${tel}%0A🛣️ *Tarife:* ${mesafe}%0A📍 *Alım:* ${al}%0A🏁 *Varış:* ${birak}%0A📦 *Tür:* ${tur}%0A📝 *Not:* ${not || 'Yok'}`;
+            
+            try {
+                const response = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage?chat_id=${USER_ID}&text=${mesaj}&parse_mode=Markdown`);
+                if (response.ok) { document.getElementById('successOverlay').style.display = 'flex'; }
+            } catch (e) { alert("Bağlantı hatası!"); }
+        }
+    </script>
+</body>
+</html>
